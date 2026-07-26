@@ -1,0 +1,103 @@
+<div class="patient-container">
+  <section class="hero-section">
+    <div class="hero-content">
+      <h1>Patient <span class="text-highlight">Management</span></h1>
+      <p class="hero-description">
+        Manage your patients' information and medical records
+      </p>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <div class="action-bar">
+      <button class="btn-primary" (click)="showAddPatientForm()">Add New Patient</button>
+      <div class="search-container">
+        <input
+          type="text"
+          placeholder="Search patients..."
+          [(ngModel)]="searchTerm"
+          (input)="filterPatients()"
+          class="search-input"
+        >
+        <span class="material-icons-outlined search-icon">search</span>
+      </div>
+    </div>
+
+    <app-patient-form
+      *ngIf="showForm"
+      [patient]="currentPatient"
+      [isEditing]="isEditing"
+      (save)="savePatient()"
+      (cancel)="cancelForm()">
+    </app-patient-form>
+
+    <!-- Error Message -->
+    <div class="error-message" *ngIf="errorMessage">
+      <p>{{ errorMessage }}</p>
+    </div>
+
+    <app-loading-spinner *ngIf="isLoading"></app-loading-spinner>
+
+    <!-- Patient Table -->
+    <div class="patient-table-container" *ngIf="!showForm && !isLoading">
+      <table class="patient-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Date of Birth</th>
+            <th>Gender</th>
+            <th>Contact</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngIf="filteredPatients.length === 0">
+            <td colspan="5" class="no-data">No patients found</td>
+          </tr>
+          <tr *ngFor="let patient of filteredPatients">
+            <td>
+              <div class="patient-info">
+                <div class="patient-avatar" [title]="patient.firstName + ' ' + patient.lastName">
+                  {{ patient.firstName[0] }}
+                </div>
+                <span>{{ patient.firstName }} {{ patient.lastName }}</span>
+              </div>
+            </td>
+            <td>{{ formatDate(patient.dateOfBirth) }}</td>
+            <td>{{ patient.gender }}</td>
+            <td>
+              <div *ngIf="patient.email">{{ patient.email }}</div>
+              <div *ngIf="patient.phone">{{ patient.phone }}</div>
+            </td>
+            <td class="actions-cell">
+              <button class="action-btn view-btn" (click)="viewPatient(patient)">
+                <span class="material-icons-outlined">visibility</span>
+              </button>
+              <button class="action-btn edit-btn" (click)="editPatient(patient)">
+                <span class="material-icons-outlined">edit</span>
+              </button>
+              <button class="action-btn delete-btn" (click)="confirmDelete(patient)">
+                <span class="material-icons-outlined">delete</span>
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <app-patient-detail-dialog
+      [visible]="showDetailsModal"
+      [patient]="selectedPatient"
+      (closeDialog)="showDetailsModal = false"
+      (edit)="editPatient($event)">
+    </app-patient-detail-dialog>
+
+    <app-confirm-dialog
+      [visible]="showDeleteModal"
+      title="Confirm Deletion"
+      [message]="'Are you sure you want to delete the patient record for ' + (selectedPatient?.firstName || '') + ' ' + (selectedPatient?.lastName || '') + '?'"
+      (confirmed)="deletePatient()"
+      (cancelled)="showDeleteModal = false">
+    </app-confirm-dialog>
+  </section>
+</div>

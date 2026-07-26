@@ -1,18 +1,54 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './components/auth/login/login.component';
-import { RegisterComponent } from './components/auth/register/register.component';
-import { QaComponent } from './components/qa/qa.component';
-import { PatientComponent } from './components/patient/patient.component';
-import { ScansComponent } from './components/scans/scans.component';
-import { ReportsComponent } from './components/reports/reports.component';
-import { authGuard } from './guards/auth.guard';
+import { authGuard } from './core/guards/auth.guard';
 
 export const routes: Routes = [
-  { path: 'login', component: LoginComponent },
-  { path: 'register', component: RegisterComponent },
-  { path: 'qa', component: QaComponent, canActivate: [authGuard] },
-  { path: 'patients', component: PatientComponent, canActivate: [authGuard] },
-  { path: 'scans', component: ScansComponent, canActivate: [authGuard] },
-  { path: 'reports', component: ReportsComponent, canActivate: [authGuard] },
-  { path: '', loadComponent: () => import('./components/home/home.component').then(m => m.HomeComponent) }
+  // ── Public ───────────────────────────────────────────────────────────
+  {
+    path: '',
+    loadComponent: () => import('./layout/home-page/home-page').then((m) => m.HomePage),
+    title: 'Home — SonoSmart',
+  },
+  {
+    path: 'login',
+    loadComponent: () => import('./features/auth/pages/login-page/login-page').then((m) => m.LoginPage),
+    title: 'Login — SonoSmart',
+  },
+  {
+    path: 'register',
+    loadComponent: () => import('./features/auth/pages/register-page/register-page').then((m) => m.RegisterPage),
+    title: 'Register — SonoSmart',
+  },
+
+  // ── Authenticated (both roles — unchanged from original access rules) ──
+  {
+    path: 'qa',
+    loadComponent: () => import('./features/qa/pages/qa-page/qa-page').then((m) => m.QaPage),
+    canActivate: [authGuard],
+    title: 'QA Session — SonoSmart',
+  },
+  {
+    path: 'patients',
+    loadComponent: () => import('./features/patients/pages/patients-page/patients-page').then((m) => m.PatientsPage),
+    canActivate: [authGuard],
+    title: 'Patients — SonoSmart',
+  },
+  {
+    path: 'scans',
+    loadComponent: () => import('./features/scans/pages/scans-page/scans-page').then((m) => m.ScansPage),
+    canActivate: [authGuard],
+    title: 'Scans — SonoSmart',
+  },
+  {
+    path: 'reports',
+    loadComponent: () => import('./features/reports/pages/reports-page/reports-page').then((m) => m.ReportsPage),
+    canActivate: [authGuard],
+    title: 'Reports — SonoSmart',
+  },
+
+  // ── Fallback ─────────────────────────────────────────────────────────
+  {
+    path: '**',
+    loadComponent: () => import('./layout/not-found-page/not-found-page').then((m) => m.NotFoundPage),
+    title: 'Not Found — SonoSmart',
+  },
 ];

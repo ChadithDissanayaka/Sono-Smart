@@ -1,0 +1,48 @@
+<section class="carousel-section">
+  <div class="carousel-container">
+    <div *ngFor="let image of carouselImages; let i = index"
+         class="carousel-slide"
+         [class.active]="i === currentSlide">
+      <div class="carousel-content animate-fade-in">
+        <ng-container *ngIf="i === 0">
+          <h1>AI-Powered <span class="text-highlight">Ultrasound</span><br>Organ Classification</h1>
+          <p>Revolutionizing medical imaging with real-time AI assistance for faster, more accurate diagnoses.</p>
+        </ng-container>
+        <ng-container *ngIf="i === 1">
+          <h1>Enhanced <span class="text-highlight">Clinical</span><br>Decision Making</h1>
+          <p>Our AI technology helps medical professionals identify organs with greater precision and confidence.</p>
+        </ng-container>
+        <ng-container *ngIf="i === 2">
+          <h1>Training <span class="text-highlight">Platform</span><br>For Students</h1>
+          <p>Practice ultrasound organ identification with instant AI verification and feedback.</p>
+        </ng-container>
+        <ng-container *ngIf="i === 3">
+          <h1>Multi-Organ <span class="text-highlight">Classification</span><br>Technology</h1>
+          <p>Accurately classify bladder, bowel, gallbladder, kidney, liver, and spleen in real-time.</p>
+        </ng-container>
+
+        <div class="cta-buttons">
+          <button class="btn-primary animate-slide-up" (click)="navigateToScan()">Try Demo</button>
+          <button class="btn-secondary animate-slide-up" (click)="scrollToSolutions()">Learn More</button>
+        </div>
+      </div>
+      <div class="carousel-image" [style.background-image]="'url(/' + image + ')'">
+      </div>
+    </div>
+
+    <button class="carousel-btn prev" (click)="prevSlide()">
+      <span class="material-icons-outlined">chevron_left</span>
+    </button>
+    <button class="carousel-btn next" (click)="nextSlide()">
+      <span class="material-icons-outlined">chevron_right</span>
+    </button>
+
+    <div class="carousel-nav">
+      <div *ngFor="let image of carouselImages; let i = index"
+           class="carousel-indicator"
+           [class.active]="i === currentSlide"
+           (click)="setCurrentSlide(i)">
+      </div>
+    </div>
+  </div>
+</section>

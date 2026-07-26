@@ -1,0 +1,49 @@
+<div class="qa-progress">
+  <div class="timer-container">
+    <span class="material-icons-outlined timer-icon">schedule</span>
+    <span class="timer-text">{{ remainingTime }}</span>
+  </div>
+  <div class="progress-bar">
+    <div
+      class="progress-fill"
+      [style.width]="(currentQuestionIndex / totalQuestions) * 100 + '%'"
+    ></div>
+  </div>
+  <p class="progress-text">Question {{ currentQuestionIndex + 1 }} of {{ totalQuestions }}</p>
+</div>
+
+<div class="qa-content" *ngIf="question">
+  <div class="question-card">
+    <h3>{{ question.text }}</h3>
+    <div class="image-container">
+      <img [src]="question.imageUrl" alt="Ultrasound image" class="question-image">
+    </div>
+    <div class="options-container">
+      <div
+        *ngFor="let option of question.options; let i = index"
+        class="option"
+        [class.selected]="question.selectedAnswer === i"
+        (click)="selectAnswer.emit(i)"
+      >
+        <span class="option-letter">{{ optionLetters[i] }}</span>
+        <span class="option-text">{{ option }}</span>
+      </div>
+    </div>
+    <div class="question-actions">
+      <button
+        class="btn-secondary"
+        [disabled]="currentQuestionIndex === 0"
+        (click)="previous.emit()"
+      >
+        Previous
+      </button>
+      <button
+        class="btn-primary"
+        [disabled]="question.selectedAnswer === undefined"
+        (click)="next.emit()"
+      >
+        {{ currentQuestionIndex === totalQuestions - 1 ? 'Submit' : 'Next' }}
+      </button>
+    </div>
+  </div>
+</div>

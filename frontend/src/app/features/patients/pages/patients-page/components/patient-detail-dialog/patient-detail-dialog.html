@@ -1,0 +1,46 @@
+<div class="modal-overlay" *ngIf="visible" (click)="close($event)">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Patient Details</h2>
+      <button class="close-btn" (click)="close($event)">
+        <span class="material-icons-outlined">close</span>
+      </button>
+    </div>
+    <div class="modal-body" *ngIf="patient">
+      <div class="patient-details">
+        <div class="detail-row">
+          <div class="detail-label">Name:</div>
+          <div class="detail-value">{{ patient.firstName }} {{ patient.lastName }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Date of Birth:</div>
+          <div class="detail-value">{{ formatDate(patient.dateOfBirth) }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Gender:</div>
+          <div class="detail-value">{{ patient.gender }}</div>
+        </div>
+        <div class="detail-row" *ngIf="patient.email">
+          <div class="detail-label">Email:</div>
+          <div class="detail-value">{{ patient.email }}</div>
+        </div>
+        <div class="detail-row" *ngIf="patient.phone">
+          <div class="detail-label">Phone:</div>
+          <div class="detail-value">{{ patient.phone }}</div>
+        </div>
+        <div class="detail-row" *ngIf="patient.address">
+          <div class="detail-label">Address:</div>
+          <div class="detail-value">{{ patient.address }}</div>
+        </div>
+        <div class="detail-row" *ngIf="patient.medicalHistory">
+          <div class="detail-label">Medical History:</div>
+          <div class="detail-value">{{ patient.medicalHistory }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="close($event)">Close</button>
+      <button class="btn-primary" (click)="patient && edit.emit(patient)">Edit</button>
+    </div>
+  </div>
+</div>

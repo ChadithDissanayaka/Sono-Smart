@@ -1,0 +1,57 @@
+<div class="modal-overlay" *ngIf="visible" (click)="close($event)">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Report Details</h2>
+      <button class="close-btn" (click)="close($event)">
+        <span class="material-icons-outlined">close</span>
+      </button>
+    </div>
+    <div class="modal-body" *ngIf="report">
+      <div class="report-details">
+        <div class="detail-row">
+          <div class="detail-label">Report ID:</div>
+          <div class="detail-value">{{ report.friendlyId || report._id }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Patient:</div>
+          <div class="detail-value">{{ report.patient.firstName }} {{ report.patient.lastName }}</div>
+        </div>
+        <div class="detail-row">
+          <div class="detail-label">Diagnostic:</div>
+          <div class="detail-value">{{ report.diagnosticName }}</div>
+        </div>
+        <div class="detail-row" *ngIf="report.scanImages && report.scanImages.length > 0">
+          <div class="detail-label">Organ:</div>
+          <div class="detail-value">{{ report.scanImages[0].organ }}</div>
+        </div>
+        <div class="detail-row" *ngIf="report.instructions">
+          <div class="detail-label">Instructions:</div>
+          <div class="detail-value">{{ report.instructions }}</div>
+        </div>
+        <div class="detail-row" *ngIf="report.conditionDetails">
+          <div class="detail-label">Condition Details:</div>
+          <div class="detail-value">{{ report.conditionDetails }}</div>
+        </div>
+        <div class="detail-row" *ngIf="report.additionalNotes">
+          <div class="detail-label">Additional Notes:</div>
+          <div class="detail-value">{{ report.additionalNotes }}</div>
+        </div>
+        <div class="detail-row" *ngIf="report.scanImages && report.scanImages.length > 0">
+          <div class="detail-label">Scan Images:</div>
+          <div class="detail-value scan-images">
+            <div class="scan-image-item" *ngFor="let image of report.scanImages">
+              <img [src]="image.imageUrl" [alt]="image.organ" class="scan-image">
+              <div class="scan-image-info">
+                <div><strong>Organ:</strong> {{ image.organ }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="close($event)">Close</button>
+      <button class="btn-primary" (click)="report && edit.emit(report)">Edit</button>
+    </div>
+  </div>
+</div>

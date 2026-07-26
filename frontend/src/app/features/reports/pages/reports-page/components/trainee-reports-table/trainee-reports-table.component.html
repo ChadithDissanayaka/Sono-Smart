@@ -1,0 +1,58 @@
+<div class="trainee-reports">
+  <h2 class="section-title">Training History</h2>
+
+  <div class="report-table-container">
+    <table class="report-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Session Type</th>
+          <th>Start Time</th>
+          <th>End Time</th>
+          <th>Duration</th>
+          <th>Result</th>
+        </tr>
+      </thead>
+      <tbody>
+        <!-- Quiz Results -->
+        <ng-container *ngFor="let result of quizResults">
+          <tr>
+            <td>{{ formatDate(result.createdAt || '') }}</td>
+            <td>QA Session</td>
+            <td>{{ formatTime(result.startTime?.toString() || '') }}</td>
+            <td>{{ formatTime(result.endTime?.toString() || '') }}</td>
+            <td>{{ formatDuration(result.startTime, result.endTime) }}</td>
+            <td>
+              <span class="result-badge">
+                {{ result.correctAnswers }}/{{ result.totalQuestions }} correct
+                ({{ (result.correctAnswers / result.totalQuestions * 100).toFixed(0) }}%)
+              </span>
+            </td>
+          </tr>
+        </ng-container>
+
+        <!-- Scan Results -->
+        <ng-container *ngFor="let result of scanResults">
+          <tr>
+            <td>{{ formatDate(result.createdAt || '') }}</td>
+            <td>Scan Session</td>
+            <td>{{ formatTime(result.startTime?.toString() || '') }}</td>
+            <td>{{ formatTime(result.endTime?.toString() || '') }}</td>
+            <td>{{ formatDuration(result.startTime, result.endTime) }}</td>
+            <td>
+              <span class="result-badge">
+                {{ result.correctScans }}/{{ result.totalScans }} correct
+                ({{ (result.correctScans / result.totalScans * 100).toFixed(0) }}%)
+              </span>
+            </td>
+          </tr>
+        </ng-container>
+
+        <!-- No data message -->
+        <tr *ngIf="quizResults.length === 0 && scanResults.length === 0">
+          <td colspan="6" class="no-data">No training history found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

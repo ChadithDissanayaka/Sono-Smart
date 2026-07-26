@@ -1,0 +1,54 @@
+<div class="professional-reports">
+  <h2 class="section-title">Patient Reports</h2>
+
+  <div class="report-table-container">
+    <table class="report-table">
+      <thead>
+        <tr>
+          <th>Report ID</th>
+          <th>Patient Name</th>
+          <th>Diagnostic</th>
+          <th>Organ</th>
+          <th>Report</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <ng-container *ngFor="let report of reports">
+          <tr>
+            <td>{{ report.friendlyId || report._id }}</td>
+            <td>{{ report.patient.firstName }} {{ report.patient.lastName }}</td>
+            <td>{{ report.diagnosticName }}</td>
+            <td>
+              <span *ngIf="report.scanImages && report.scanImages.length > 0">
+                {{ report.scanImages[0].organ }}
+              </span>
+              <span *ngIf="!report.scanImages || report.scanImages.length === 0">N/A</span>
+            </td>
+            <td class="pdf-cell">
+              <button class="action-btn pdf-btn" (click)="generatePdf.emit(report)" title="Generate PDF">
+                <span class="material-icons-outlined">picture_as_pdf</span>
+              </button>
+            </td>
+            <td class="actions-cell">
+              <button class="action-btn view-btn" (click)="view.emit(report)" title="View Report">
+                <span class="material-icons-outlined">visibility</span>
+              </button>
+              <button class="action-btn edit-btn" (click)="edit.emit(report)" title="Edit Report">
+                <span class="material-icons-outlined">edit</span>
+              </button>
+              <button class="action-btn delete-btn" (click)="delete.emit(report)" title="Delete Report">
+                <span class="material-icons-outlined">delete</span>
+              </button>
+            </td>
+          </tr>
+        </ng-container>
+
+        <!-- No data message -->
+        <tr *ngIf="reports.length === 0">
+          <td colspan="6" class="no-data">No patient reports found</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+<div class="app-alert-stack">
+  <div
+    *ngFor="let alert of (alerts$ | async)"
+    class="app-alert"
+    [class.app-alert-success]="alert.kind === 'success'"
+    [class.app-alert-error]="alert.kind === 'error'"
+    [class.app-alert-info]="alert.kind === 'info'"
+    [class.app-alert-warning]="alert.kind === 'warning'"
+  >
+    <span>{{ alert.message }}</span>
+    <button type="button" class="app-alert-close" (click)="dismiss(alert)">&times;</button>
+  </div>
+</div>

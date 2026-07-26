@@ -1,0 +1,34 @@
+<div class="qa-container">
+  <app-qa-intro *ngIf="!isQuizStarted" (start)="startQuiz()"></app-qa-intro>
+
+  <section class="quiz-section" *ngIf="isQuizStarted">
+    <section class="hero-section">
+      <div class="hero-content">
+        <h1>QA <span class="text-highlight">Session</span></h1>
+        <p class="hero-description">
+          Test your knowledge with our ultrasound image recognition questions
+        </p>
+      </div>
+    </section>
+
+    <section class="content-section">
+      <app-qa-question
+        *ngIf="currentQuestion && !showResults"
+        [question]="currentQuestion"
+        [currentQuestionIndex]="currentQuestionIndex"
+        [totalQuestions]="questions.length"
+        [remainingTime]="remainingTime"
+        (selectAnswer)="selectAnswer($event)"
+        (next)="nextQuestion()"
+        (previous)="previousQuestion()">
+      </app-qa-question>
+
+      <app-qa-results
+        *ngIf="showResults"
+        [correctAnswers]="correctAnswers"
+        [totalQuestions]="questions.length"
+        (restart)="restartQuiz()">
+      </app-qa-results>
+    </section>
+  </section>
+</div>
