@@ -1,14 +1,14 @@
 const express = require('express');
 const router = express.Router();
 const {
-  savePatientReport,
-  getPatientReports,
-  getPatientReport,
-  updatePatientReport,
-  deletePatientReport
-} = require('../controllers/patientReportController');
-const { generateWithClaude, generateWithGPT } = require('../controllers/reportAIController');
-const { protect } = require('../middleware/auth');
+    savePatientReport,
+    getPatientReports,
+    getPatientReport,
+    updatePatientReport,
+    deletePatientReport
+} = require('../../controllers/patientReport.controller');
+const { generateWithClaude, generateWithGPT } = require('../../controllers/reportAI.controller');
+const { protect } = require('../../middleware/auth.middleware');
 
 router.post('/', protect, savePatientReport);
 router.get('/', protect, getPatientReports);

@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { saveQuizResult, getQuizResults, getQuizResult } = require('../controllers/quizController');
-const { protect } = require('../middleware/auth');
+const { saveQuizResult, getQuizResults, getQuizResult } = require('../../controllers/quiz.controller');
+const { protect } = require('../../middleware/auth.middleware');
 
 // All routes are protected
 router.post('/results', protect, saveQuizResult);

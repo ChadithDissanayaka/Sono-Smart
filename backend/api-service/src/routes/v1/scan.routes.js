@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
-const { saveScanResult, getScanResults, getScanResult, detectOrgans } = require('../controllers/scanController');
-const { protect } = require('../middleware/auth');
+const { saveScanResult, getScanResults, getScanResult, detectOrgans } = require('../../controllers/scan.controller');
+const { protect } = require('../../middleware/auth.middleware');
 
 // All routes are protected
 router.post('/results', protect, saveScanResult);
