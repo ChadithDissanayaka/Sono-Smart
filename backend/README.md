@@ -343,15 +343,48 @@ Generates structured clinical summaries and diagnostic recommendations.
 
 ## 🐳 Docker & Containerization
 
-### Building `api-service` Image
+All 3 backend services and MongoDB are fully containerized and can be launched together using **Docker Compose**.
+
+### Option A: Run Entire Stack via Docker Compose (Recommended)
+
+To build and start all 4 containers (`mongodb`, `organ-detection-service`, `ai-service`, and `api-service`) in detached mode:
+
+```bash
+# Navigate to backend directory
+cd backend
+
+# Build and start all services
+docker compose up --build -d
+```
+
+To stop all services:
+```bash
+docker compose down
+```
+
+---
+
+### Option B: Build & Run Individual Service Containers
+
+#### 1. `api-service` (Node.js API Gateway)
 ```bash
 cd backend/api-service
 docker build -t sonosmart-api-service:latest .
+docker run -d -p 3000:3000 --env-file .env --name sonosmart-api sonosmart-api-service:latest
 ```
 
-### Running Container
+#### 2. `organDetection-service` (Python / FastAPI YOLOv8)
 ```bash
-docker run -d -p 3000:3000 --env-file .env --name sonosmart-api sonosmart-api-service:latest
+cd backend/organDetection-service
+docker build -t sonosmart-organ-detection:latest .
+docker run -d -p 8000:8000 --name sonosmart-organ sonosmart-organ-detection:latest
+```
+
+#### 3. `ai-service` (Node.js / Express AI)
+```bash
+cd backend/ai-service
+docker build -t sonosmart-ai-service:latest .
+docker run -d -p 9000:9000 --env-file .env --name sonosmart-ai sonosmart-ai-service:latest
 ```
 
 ---
