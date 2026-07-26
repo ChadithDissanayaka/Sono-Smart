@@ -1,0 +1,77 @@
+version: '3.8'
+
+services:
+  # 1. MongoDB Database Service
+  mongodb:
+    image: mongo:6.0
+    container_name: sonosmart-mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: sono_smart
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - sonosmart-network
+
+  # 2. Organ Detection Microservice (Python / FastAPI / YOLOv8)
+  organ-detection-service:
+    build:
+      context: ./organDetection-service
+      dockerfile: Dockerfile
+    container_name: sonosmart-organ-detection
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - PORT=8000
+    networks:
+      - sonosmart-network
+
+  # 3. AI Integration Microservice (Node.js / Express / Groq & Claude SDKs)
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: sonosmart-ai-service
+    restart: always
+    ports:
+      - "9000:9000"
+    env_file:
+      - ./ai-service/.env
+    environment:
+      - PORT=9000
+    networks:
+      - sonosmart-network
+
+  # 4. API Gateway / Core Service (Node.js / Express / MongoDB)
+  api-service:
+    build:
+      context: ./api-service
+      dockerfile: dockerfile
+    container_name: sonosmart-api-service
+    restart: always
+    ports:
+      - "3000:3000"
+    env_file:
+      - ./api-service/.env
+    environment:
+      - PORT=3000
+      - MONGO_URI=mongodb://mongodb:27017/sono_smart
+      - ORGAN_DETECTION_API=http://organ-detection-service:8000
+      - AI_SERVICE_URL=http://ai-service:9000
+    depends_on:
+      - mongodb
+      - organ-detection-service
+      - ai-service
+    networks:
+      - sonosmart-network
+
+networks:
+  sonosmart-network:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+    driver: local
