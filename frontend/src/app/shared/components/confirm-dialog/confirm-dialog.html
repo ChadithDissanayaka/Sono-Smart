@@ -1,0 +1,18 @@
+<div class="modal-overlay" *ngIf="visible" (click)="close($event)">
+  <div class="modal-content delete-modal">
+    <div class="modal-header">
+      <h2>{{ title }}</h2>
+      <button class="close-btn" (click)="close($event)">
+        <span class="material-icons-outlined">close</span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p>{{ message }}</p>
+      <p class="warning-text">{{ warningText }}</p>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="close($event)">{{ cancelLabel }}</button>
+      <button class="btn-danger" (click)="confirmed.emit()">{{ confirmLabel }}</button>
+    </div>
+  </div>
+</div>

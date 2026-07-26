@@ -1,0 +1,103 @@
+<div class="scans-container">
+  <section class="hero-section">
+    <div class="hero-content">
+      <h1>Ultrasound <span class="text-highlight">Scans</span></h1>
+      <p class="hero-description" *ngIf="authService.getCurrentUser()?.role === 'trainee'">
+        Upload an ultrasound image along with your predicted organ name for AI verification
+      </p>
+      <p class="hero-description" *ngIf="authService.getCurrentUser()?.role === 'professional'">
+        Upload ultrasound images for automatic organ Classification and diagnostic assistance
+      </p>
+    </div>
+  </section>
+
+  <section class="content-section">
+    <!-- Trainee Interface -->
+    <div class="trainee-interface" *ngIf="authService.getCurrentUser()?.role === 'trainee'" [@fadeIn]>
+      <div class="instructions-card">
+        <h2>Ultrasound Image Prediction and Practise</h2>
+        <p>
+          Upload an ultrasound image along with your predicted organ name. The AI system will verify whether your prediction is correct and provide feedback. Additionally, you can practice identifying abnormal organs through MCQ-based QA sessions to improve your diagnostic skills.        </p>
+      </div>
+
+      <app-scan-card
+        *ngFor="let section of scanSections; let i = index"
+        [section]="section"
+        [index]="i"
+        [mode]="'trainee'"
+        [isLoading]="isLoading"
+        [totalSections]="scanSections.length"
+        (fileSelected)="onFileSelected($event, i)"
+        (reset)="resetForm(i)"
+        (remove)="removeScanSection(i)"
+        (submitTrainee)="submitForTrainee(i)">
+      </app-scan-card>
+
+      <div class="add-scan-section" *ngIf="scanSections.length > 0 && scanSections[0].imagePreview">
+        <button class="btn-primary add-scan-btn" (click)="addScanSection()">
+          <span class="material-icons-outlined">add</span> Add New Scan
+        </button>
+
+        <button class="btn-primary end-session-btn" *ngIf="authService.getCurrentUser()?.role === 'trainee' && hasCompletedScans()" (click)="endSession()">
+          <span class="material-icons-outlined">save</span> End Session
+        </button>
+      </div>
+    </div>
+
+    <!-- Professional Interface -->
+    <div class="professional-interface" *ngIf="authService.getCurrentUser()?.role === 'professional'" [@fadeIn]>
+      <div class="instructions-card">
+        <h2>Real-Time Organ Classification</h2>
+        <p>
+          Upload the ultrasound image of the patient to begin organ Classification. The AI system will automatically identify and label the organs, including the <strong>bladder, bowel, gallbladder, kidney, liver, and spleen</strong>. Review the results with confidence levels for each classify organ and you can generate a diagnostic report for patient records.
+        </p>
+      </div>
+
+      <app-scan-card
+        *ngFor="let section of scanSections; let i = index"
+        [section]="section"
+        [index]="i"
+        [mode]="'professional'"
+        [isLoading]="isLoading"
+        [totalSections]="scanSections.length"
+        [confident]="confident"
+        (fileSelected)="onFileSelected($event, i)"
+        (reset)="resetForm(i)"
+        (remove)="removeScanSection(i)"
+        (submitProfessional)="submitForProfessional(i)"
+        (openReport)="openReportDialog(i)">
+      </app-scan-card>
+
+      <div class="add-scan-section" *ngIf="scanSections.length > 0 && scanSections[0].imagePreview">
+        <button class="btn-primary add-scan-btn" (click)="addScanSection()">
+          <span class="material-icons-outlined">add</span> Add New Scan
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <app-loading-spinner *ngIf="isLoading && !imagePreview" text="Processing..."></app-loading-spinner>
+
+  <app-create-report-dialog
+    [visible]="showReportDialog"
+    [patients]="patients"
+    [selectedPatientId]="selectedPatientId"
+    (selectedPatientIdChange)="selectedPatientId = $event"
+    (patientSelected)="onPatientSelected()"
+    [selectedPatient]="selectedPatient"
+    [activeSection]="scanSections[activeSectionIndex]"
+    [diagnosticName]="diagnosticName"
+    (diagnosticNameChange)="diagnosticName = $event"
+    [instructions]="instructions"
+    (instructionsChange)="instructions = $event"
+    [conditionDetails]="conditionDetails"
+    (conditionDetailsChange)="conditionDetails = $event"
+    [reportNotes]="reportNotes"
+    (reportNotesChange)="reportNotes = $event"
+    [isLoading]="isLoading"
+    (closeDialog)="closeReportDialog()"
+    (generate)="generateReport()"
+    (generateClaude)="generateWithClaude()"
+    (generateGpt)="generateWithGPT()">
+  </app-create-report-dialog>
+</div>

@@ -1,26 +1,22 @@
 import { Component, OnInit } from '@angular/core';
-import { RouterOutlet, RouterLink, RouterLinkActive, Router } from '@angular/router';
-import { ApiService } from './services/api.service';
-import { AuthService } from './services/auth.service';
+import { RouterOutlet } from '@angular/router';
+import { ApiService } from './infrastructure/api/api.service';
 import { CommonModule } from '@angular/common';
+import { HeaderComponent } from './layout/header/header.component';
+import { FooterComponent } from './layout/footer/footer.component';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, CommonModule],
+  imports: [RouterOutlet, CommonModule, HeaderComponent, FooterComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css'
 })
 export class AppComponent implements OnInit {
   title = 'SonoSmart';
   backendMessage = 'Connecting to backend...';
-  currentYear = new Date().getFullYear();
 
-  constructor(
-    private apiService: ApiService,
-    public authService: AuthService,
-    private router: Router
-  ) {}
+  constructor(private apiService: ApiService) {}
 
   ngOnInit() {
     this.apiService.getHealthStatus().subscribe({
@@ -32,30 +28,5 @@ export class AppComponent implements OnInit {
         console.error('Backend connection error:', error);
       }
     });
-  }
-
-  logout() {
-    this.authService.logout();
-    window.location.href = '/';
-  }
-
-  navigateToAbout(event: Event) {
-    event.preventDefault();
-    if (this.router.url !== '/') {
-      this.router.navigate(['/'])
-        .then(() => {
-          setTimeout(() => {
-            const aboutSection = document.getElementById('about');
-            if (aboutSection) {
-              aboutSection.scrollIntoView({ behavior: 'smooth' });
-            }
-          }, 100);
-        });
-    } else {
-      const aboutSection = document.getElementById('about');
-      if (aboutSection) {
-        aboutSection.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
   }
 }

@@ -1,0 +1,14 @@
+<div class="results-container">
+  <h2>Your Results</h2>
+  <div class="results-summary">
+    <div class="score-card">
+      <div class="score">{{ correctAnswers }}/{{ totalQuestions }}</div>
+      <p>Correct Answers</p>
+    </div>
+    <div class="score-percentage">
+      <div class="percentage">{{ (correctAnswers / totalQuestions) * 100 }}%</div>
+      <p>Accuracy</p>
+    </div>
+  </div>
+  <button class="btn-primary" (click)="restart.emit()">Try Again</button>
+</div>

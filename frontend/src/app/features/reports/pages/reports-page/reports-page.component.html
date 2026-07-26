@@ -1,0 +1,66 @@
+<div class="reports-container">
+  <div class="hero-section">
+    <div class="hero-content">
+      <h1>Reports Dashboard</h1>
+      <p class="hero-description" *ngIf="authService.getCurrentUser()?.role === 'trainee'">
+        View your training progress and performance history
+      </p>
+      <p class="hero-description" *ngIf="authService.getCurrentUser()?.role === 'professional'">
+        Manage and review patient diagnostic reports
+      </p>
+    </div>
+  </div>
+
+  <app-report-form
+    *ngIf="showForm"
+    [report]="currentReport"
+    [isEditing]="isEditing"
+    (save)="saveReport()"
+    (cancel)="cancelForm()">
+  </app-report-form>
+
+  <!-- Error Message -->
+  <div class="error-message" *ngIf="errorMessage">
+    <p>{{ errorMessage }}</p>
+  </div>
+
+  <!-- Loading Indicator -->
+  <div class="loading-container" *ngIf="isLoading">
+    <div class="loading-spinner"></div>
+    <p>Loading reports...</p>
+  </div>
+
+  <!-- Trainee Reports View -->
+  <app-trainee-reports-table
+    *ngIf="!isLoading && authService.getCurrentUser()?.role === 'trainee'"
+    [@fadeIn]
+    [quizResults]="quizResults"
+    [scanResults]="scanResults">
+  </app-trainee-reports-table>
+
+  <!-- Professional Reports View -->
+  <app-professional-reports-table
+    *ngIf="!isLoading && authService.getCurrentUser()?.role === 'professional'"
+    [@fadeIn]
+    [reports]="patientReports"
+    (view)="viewReport($event)"
+    (edit)="editReport($event)"
+    (delete)="confirmDelete($event)"
+    (generatePdf)="generatePdf($event)">
+  </app-professional-reports-table>
+
+  <app-report-detail-dialog
+    [visible]="showDetailsModal"
+    [report]="selectedReport"
+    (closeDialog)="closeModal()"
+    (edit)="editReport($event)">
+  </app-report-detail-dialog>
+
+  <app-confirm-dialog
+    [visible]="showDeleteModal"
+    title="Confirm Deletion"
+    message="Are you sure you want to delete this report?"
+    (confirmed)="deleteReport()"
+    (cancelled)="closeModal()">
+  </app-confirm-dialog>
+</div>

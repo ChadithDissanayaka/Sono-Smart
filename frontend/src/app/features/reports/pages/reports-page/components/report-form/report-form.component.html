@@ -1,0 +1,50 @@
+<div class="patient-form-container">
+  <div class="form-card">
+    <h2>{{ isEditing ? 'Edit Report' : 'Add New Report' }}</h2>
+    <form (submit)="save.emit()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="diagnosticName">Diagnostic Name</label>
+          <input
+            type="text"
+            id="diagnosticName"
+            name="diagnosticName"
+            [(ngModel)]="report.diagnosticName"
+            required
+          >
+        </div>
+        <div class="form-group">
+          <label for="instructions">Instructions</label>
+          <textarea
+            id="instructions"
+            name="instructions"
+            [(ngModel)]="report.instructions"
+            rows="3"
+          ></textarea>
+        </div>
+        <div class="form-group full-width">
+          <label for="conditionDetails">Condition Details</label>
+          <textarea
+            id="conditionDetails"
+            name="conditionDetails"
+            [(ngModel)]="report.conditionDetails"
+            rows="3"
+          ></textarea>
+        </div>
+        <div class="form-group full-width">
+          <label for="additionalNotes">Additional Notes</label>
+          <textarea
+            id="additionalNotes"
+            name="additionalNotes"
+            [(ngModel)]="report.additionalNotes"
+            rows="3"
+          ></textarea>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="cancel.emit()">Cancel</button>
+        <button type="submit" class="btn-primary">{{ isEditing ? 'Update' : 'Save' }}</button>
+      </div>
+    </form>
+  </div>
+</div>
