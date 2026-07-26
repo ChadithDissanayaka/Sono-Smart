@@ -472,11 +472,5 @@ export class PdfService {
       }.pdf`
     );
 
-    // Save the PDF
-    doc.save(
-      `${patient.lastName}_${patient.firstName}_Report_${
-        new Date().toISOString().split('T')[0]
-      }.pdf`
-    );
   }
 }
