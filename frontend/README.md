@@ -109,7 +109,7 @@ npm install
 
 ### 3. Configure Environment
 
-Verify or update the API endpoint settings in [`src/app/infrastructure/environment/environment.ts`](file:///d:/Projects/Sono-Smart/frontend/src/app/infrastructure/environment/environment.ts):
+Verify or update the API endpoint settings in [`src/app/infrastructure/environment/environment.ts`](./src/app/infrastructure/environment/environment.ts):
 
 ```typescript
 export const environment = {
@@ -144,10 +144,10 @@ In the project directory, you can run the following commands:
 
 ## ⚙️ Environment Configuration
 
-Environment files are located in [`src/app/infrastructure/environment/`](file:///d:/Projects/Sono-Smart/frontend/src/app/infrastructure/environment/):
+Environment files are located in [`src/app/infrastructure/environment/`](./src/app/infrastructure/environment/):
 
-- **Development**: [`environment.ts`](file:///d:/Projects/Sono-Smart/frontend/src/app/infrastructure/environment/environment.ts)
-- **Production**: [`environment.production.ts`](file:///d:/Projects/Sono-Smart/frontend/src/app/infrastructure/environment/environment.production.ts)
+- **Development**: [`environment.ts`](./src/app/infrastructure/environment/environment.ts)
+- **Production**: [`environment.production.ts`](./src/app/infrastructure/environment/environment.production.ts)
 
 To run a production build:
 ```bash
