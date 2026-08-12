@@ -13,7 +13,7 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZoneChangeDetection({ eventCoalescing: true }),
     provideRouter(routes),
-    provideHttpClient(withInterceptors([AuthInterceptor, LoadingInterceptor, ErrorInterceptor])),
+    provideHttpClient(withInterceptors([ErrorInterceptor, LoadingInterceptor, AuthInterceptor])),
     provideAnimations(),
     { provide: ErrorHandler, useClass: AppErrorHandler },
   ]

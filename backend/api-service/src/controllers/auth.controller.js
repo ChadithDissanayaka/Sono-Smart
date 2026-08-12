@@ -1,7 +1,7 @@
 const asyncHandler = require('express-async-handler');
 
 const User = require('../models/user.model');
-const { generateToken } = require('../utils/jwt.util');
+const { generateToken, generateRefreshToken, verifyRefreshToken } = require('../utils/jwt.util');
 const logger = require('../utils/log4jsutil');
 
 // @desc    Register a new user
@@ -31,13 +31,18 @@ const register = asyncHandler(async (req, res) => {
             proficiency
         });
 
-        // Generate JWT token
+        // Generate JWT tokens
         const token = generateToken(user._id);
+        const refreshToken = generateRefreshToken(user._id);
 
-        // Return user data and token
+        user.refreshToken = refreshToken;
+        await user.save();
+
+        // Return user data and tokens
         res.status(201).json({
             success: true,
             token,
+            refreshToken,
             user: {
                 id: user._id,
                 firstName: user.firstName,
@@ -93,13 +98,18 @@ const login = asyncHandler(async (req, res) => {
             });
         }
 
-        // Generate JWT token
+        // Generate JWT tokens
         const token = generateToken(user._id);
+        const refreshToken = generateRefreshToken(user._id);
 
-        // Return user data and token
+        user.refreshToken = refreshToken;
+        await user.save();
+
+        // Return user data and tokens
         res.status(200).json({
             success: true,
             token,
+            refreshToken,
             user: {
                 id: user._id,
                 firstName: user.firstName,
@@ -117,6 +127,94 @@ const login = asyncHandler(async (req, res) => {
         });
     }
     logger.trace('[authController] :: login() : End');
+});
+
+// @desc    Refresh access token
+// @route   POST /api/auth/refresh-token
+// @access  Public
+const refreshToken = asyncHandler(async (req, res) => {
+    logger.trace('[authController] :: refreshToken() : Start');
+    try {
+        const { refreshToken: tokenFromReq } = req.body;
+
+        if (!tokenFromReq) {
+            return res.status(400).json({
+                success: false,
+                message: 'Refresh token is required'
+            });
+        }
+
+        const { valid, expired, decoded } = verifyRefreshToken(tokenFromReq);
+
+        if (!valid) {
+            return res.status(401).json({
+                success: false,
+                message: expired ? 'Refresh token has expired' : 'Invalid refresh token'
+            });
+        }
+
+        const user = await User.findById(decoded.id).select('+refreshToken');
+
+        if (!user || user.refreshToken !== tokenFromReq) {
+            return res.status(401).json({
+                success: false,
+                message: 'Invalid refresh token'
+            });
+        }
+
+        // Token rotation: generate new access token and new refresh token
+        const newAccessToken = generateToken(user._id);
+        const newRefreshToken = generateRefreshToken(user._id);
+
+        user.refreshToken = newRefreshToken;
+        await user.save();
+
+        res.status(200).json({
+            success: true,
+            token: newAccessToken,
+            refreshToken: newRefreshToken,
+            user: {
+                id: user._id,
+                firstName: user.firstName,
+                lastName: user.lastName,
+                email: user.email,
+                role: user.role
+            }
+        });
+    } catch (error) {
+        logger.error('[authController] :: refreshToken() : ' + error.message);
+        res.status(500).json({
+            success: false,
+            message: 'Server error during token refresh',
+            error: error.message
+        });
+    }
+    logger.trace('[authController] :: refreshToken() : End');
+});
+
+// @desc    Logout user / revoke refresh token
+// @route   POST /api/auth/logout
+// @access  Private
+const logout = asyncHandler(async (req, res) => {
+    logger.trace('[authController] :: logout() : Start');
+    try {
+        if (req.user && req.user._id) {
+            await User.findByIdAndUpdate(req.user._id, { refreshToken: null });
+        }
+
+        res.status(200).json({
+            success: true,
+            message: 'Logged out successfully'
+        });
+    } catch (error) {
+        logger.error('[authController] :: logout() : ' + error.message);
+        res.status(500).json({
+            success: false,
+            message: 'Server error during logout',
+            error: error.message
+        });
+    }
+    logger.trace('[authController] :: logout() : End');
 });
 
 // @desc    Get current logged in user
@@ -151,5 +249,7 @@ const getMe = asyncHandler(async (req, res) => {
 module.exports = {
     register,
     login,
+    refreshToken,
+    logout,
     getMe
 };

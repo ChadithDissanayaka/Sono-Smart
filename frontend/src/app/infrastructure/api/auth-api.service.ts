@@ -27,4 +27,8 @@ export class AuthApiService {
   refreshToken(refreshToken: string): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.base}/refresh-token`, { refreshToken });
   }
+
+  logout(): Observable<{ success: boolean; message?: string }> {
+    return this.http.post<{ success: boolean; message?: string }>(`${this.base}/logout`, {});
+  }
 }

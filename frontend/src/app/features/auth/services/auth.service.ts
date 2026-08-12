@@ -112,7 +112,7 @@ export class AuthService {
   }
 
   refreshToken(): Observable<AuthResponse> {
-    const refreshToken = this.refreshTokenSubject.value;
+    const refreshToken = this.getRefreshToken();
     if (!refreshToken) {
       return throwError(() => ({ success: false, message: 'No refresh token available' }));
     }
@@ -125,13 +125,23 @@ export class AuthService {
           }
         }),
         catchError(error => {
-          this.logout();
+          this.clearLocalUserData();
           return throwError(() => error.error || { success: false, message: 'Token refresh failed' });
         })
       );
   }
 
   logout(): void {
+    if (this.isLoggedIn()) {
+      this.authApi.logout().subscribe({
+        next: () => {},
+        error: () => {}
+      });
+    }
+    this.clearLocalUserData();
+  }
+
+  private clearLocalUserData(): void {
     localStorage.removeItem('user');
     localStorage.removeItem('token');
     localStorage.removeItem('refreshToken');
@@ -145,7 +155,11 @@ export class AuthService {
   }
 
   getToken(): string | null {
-    return this.tokenSubject.value;
+    return this.tokenSubject.value || localStorage.getItem('token');
+  }
+
+  getRefreshToken(): string | null {
+    return this.refreshTokenSubject.value || localStorage.getItem('refreshToken');
   }
 
   isLoggedIn(): boolean {

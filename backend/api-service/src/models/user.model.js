@@ -33,6 +33,11 @@ const UserSchema = new mongoose.Schema({
         required: function() { return this.role === 'professional'; },
         default: null
     },
+    refreshToken: {
+        type: String,
+        default: null,
+        select: false
+    },
     createdAt: {
         type: Date,
         default: Date.now
